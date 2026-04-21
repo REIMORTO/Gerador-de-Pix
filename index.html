@@ -2,157 +2,199 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pix Pro | Gerador & Histórico</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pix Pro</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
         :root {
-            --primary: #32bcad;
-            --primary-dark: #289e92;
-            --bg: #f4f7f6;
+            --primary: #820ad1;
+            --primary-light: #f8f1ff;
+            --bg: #f0f2f5;
             --card: #ffffff;
-            --text: #1a1d23;
-            --secondary: #64748b;
+            --text-main: #1a1d23;
+            --text-sub: #6e7175;
+            --success: #24a148;
+            --success-bg: #e6f6eb;
+            --danger: #e52e2e;
         }
 
-        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; transition: all 0.2s ease; }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; transition: all 0.3s ease; }
 
         body {
             background-color: var(--bg);
-            color: var(--text);
+            color: var(--text-main);
             display: flex;
             justify-content: center;
-            align-items: flex-start;
             min-height: 100vh;
-            padding: 20px;
+            padding: 15px;
+            overflow-x: hidden;
         }
 
-        .container {
-            width: 100%;
-            max-width: 480px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
+        .container { width: 100%; max-width: 450px; display: flex; flex-direction: column; gap: 15px; }
 
         .app-card {
             background: var(--card);
             padding: 25px;
-            border-radius: 24px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            border-radius: 28px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            z-index: 10;
         }
 
-        h1 { font-size: 22px; margin-bottom: 20px; color: var(--primary); text-align: center; font-weight: 800; }
-        h2 { font-size: 16px; margin-bottom: 15px; color: var(--secondary); display: flex; align-items: center; gap: 8px; }
+        h1 { font-size: 24px; margin-bottom: 20px; color: var(--primary); text-align: center; font-weight: 800; }
 
-        .input-group { margin-bottom: 16px; position: relative; }
-        label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-group { margin-bottom: 18px; }
+        label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 6px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
         
         input {
             width: 100%;
-            padding: 14px 16px;
-            border: 2px solid #e2e8f0;
-            border-radius: 14px;
+            padding: 15px;
+            border: 1.5px solid #eee;
+            border-radius: 16px;
             outline: none;
             font-size: 16px;
-            background: #f8fafc;
+            background: #fafafa;
         }
 
-        /* Efeito ao Digitar */
-        input:focus {
-            border-color: var(--primary);
-            background: #fff;
-            box-shadow: 0 0 0 4px rgba(50, 188, 173, 0.1);
-            transform: translateY(-2px);
-        }
+        input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(130, 10, 209, 0.08); }
 
         button {
             width: 100%;
-            padding: 16px;
+            padding: 18px;
             background: var(--primary);
             color: white;
             border: none;
-            border-radius: 14px;
+            border-radius: 18px;
             font-size: 16px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(50, 188, 173, 0.3);
+            text-transform: uppercase;
         }
 
-        button:hover { background: var(--primary-dark); }
-        button:active { transform: scale(0.96); }
+        .btn-confirm {
+            background: var(--success);
+            margin-top: 15px;
+            display: none;
+        }
 
-        /* QR Code Area e Efeito de Scan */
         #result-area {
-            margin-top: 20px;
+            margin-top: 25px;
             display: none;
             flex-direction: column;
             align-items: center;
-            animation: slideUp 0.4s ease-out;
+            animation: fadeIn 0.5s ease;
         }
 
         .qr-wrapper {
             position: relative;
-            padding: 20px;
+            padding: 15px;
             background: white;
-            border-radius: 18px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-bottom: 15px;
         }
 
         .scan-line {
             position: absolute;
-            top: 0; left: 0; width: 100%; height: 2px;
+            top: 0; left: 0; width: 100%; height: 3px;
             background: var(--primary);
-            box-shadow: 0 0 10px var(--primary);
-            animation: scan 2s linear infinite;
-            z-index: 10;
+            animation: scan 2.5s linear infinite;
         }
 
-        @keyframes scan {
-            0% { top: 0; }
-            50% { top: 100%; }
-            100% { top: 0; }
-        }
+        @keyframes scan { 0% { top: 0; } 50% { top: 100%; } 100% { top: 0; } }
 
         .copy-box {
-            margin-top: 15px;
-            background: #f1f5f9;
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 11px;
+            width: 100%;
+            background: var(--primary-light);
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 12px;
             word-break: break-all;
-            border: 1px dashed #cbd5e1;
+            border: 1px dashed var(--primary);
             cursor: pointer;
             text-align: center;
+            color: var(--primary);
+            font-weight: 600;
         }
 
-        /* Histórico */
         .history-card {
             background: var(--card);
             padding: 20px;
-            border-radius: 24px;
-            max-height: 300px;
-            overflow-y: auto;
+            border-radius: 28px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .history-card h2 {
+            font-size: 14px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        #history-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .history-item-outer {
+            position: relative;
+            background: var(--danger);
+            border-radius: 20px;
+            overflow: hidden;
+            touch-action: pan-y;
+        }
+
+        .delete-btn-bg {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-weight: 800;
+            font-size: 11px;
+            letter-spacing: 1px;
+            z-index: 1;
         }
 
         .history-item {
+            position: relative;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #f1f5f9;
-            animation: fadeIn 0.3s ease;
+            justify-content: space-between;
+            padding: 16px;
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid #f0f0f0;
+            z-index: 2;
+            transition: transform 0.2s ease-out;
         }
 
-        .history-item:last-child { border-bottom: none; }
-        .hist-info { display: flex; flex-direction: column; }
-        .hist-name { font-weight: 600; font-size: 14px; }
-        .hist-date { font-size: 11px; color: var(--secondary); }
-        .hist-val { font-weight: 700; color: var(--primary); font-size: 14px; }
+        .hist-left { display: flex; align-items: center; gap: 12px; pointer-events: none; }
 
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .hist-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--success-bg);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--success);
+            font-size: 20px;
+        }
+
+        .hist-details { display: flex; flex-direction: column; }
+        .hist-msg { font-weight: 600; font-size: 13px; color: var(--text-main); line-height: 1.2; }
+        .hist-date { font-size: 10px; color: var(--text-sub); margin-top: 4px; }
+
+        .hist-val {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--success);
+            pointer-events: none;
+        }
+
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
@@ -160,14 +202,14 @@
 
 <div class="container">
     <div class="app-card">
-        <h1>Pix Pro Generator</h1>
+        <h1>Pix Pro</h1>
         
         <div class="input-group">
             <label>Chave Pix</label>
-            <input type="text" id="chave" placeholder="CPF, Email ou Celular">
+            <input type="text" id="chave" placeholder="CPF, Celular ou E-mail">
         </div>
 
-        <div style="display: flex; gap: 10px;">
+        <div style="display: flex; gap: 12px;">
             <div class="input-group" style="flex: 2;">
                 <label>Recebedor</label>
                 <input type="text" id="nome" placeholder="Nome">
@@ -179,30 +221,32 @@
         </div>
 
         <div class="input-group">
-            <label>Valor R$</label>
-            <input type="number" id="valor" placeholder="0.00">
+            <label>Valor</label>
+            <input type="number" id="valor" placeholder="R$ 0,00">
         </div>
 
-        <button onclick="gerarPix()">Gerar QR Code</button>
+        <button onclick="gerarPix()">Gerar</button>
 
         <div id="result-area">
             <div class="qr-wrapper">
                 <div class="scan-line"></div>
                 <div id="qrcode"></div>
             </div>
-            <div class="copy-box" id="payload" onclick="copiar()">Clique para copiar o código Pix</div>
+            <div class="copy-box" id="payload" onclick="copiar()">Toque para copiar código</div>
+            <button class="btn-confirm" id="btnConfirmar" onclick="confirmarPagamento()">Confirmar Recebimento</button>
         </div>
     </div>
 
     <div class="history-card">
-        <h2>🕒 Histórico Recente</h2>
-        <div id="history-list">
-            </div>
+        <h2>Histórico</h2>
+        <div id="history-list"></div>
     </div>
 </div>
 
 <script>
-    // Carregar histórico ao iniciar
+    let dadosTemporarios = null;
+    let startX = 0;
+
     document.addEventListener('DOMContentLoaded', renderizarHistorico);
 
     function crc16(data) {
@@ -210,11 +254,8 @@
         for (let i = 0; i < data.length; i++) {
             crc ^= data.charCodeAt(i) << 8;
             for (let j = 0; j < 8; j++) {
-                if ((crc & 0x8000) !== 0) {
-                    crc = (crc << 1) ^ 0x1021;
-                } else {
-                    crc <<= 1;
-                }
+                if ((crc & 0x8000) !== 0) crc = (crc << 1) ^ 0x1021;
+                else crc <<= 1;
             }
         }
         return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
@@ -227,74 +268,108 @@
     function gerarPix() {
         const chave = document.getElementById('chave').value.trim();
         const nome = document.getElementById('nome').value.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        const cidade = document.getElementById('cidade').value.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const cidade = document.getElementById('cidade').value.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") || "SAO PAULO";
         const valorRaw = document.getElementById('valor').value;
-        const valor = valorRaw ? parseFloat(valorRaw).toFixed(2) : "";
+        const valor = valorRaw ? parseFloat(valorRaw).toFixed(2) : "0.00";
 
-        if(!chave || !nome) return alert("Chave e Nome são obrigatórios!");
+        if(!chave || !nome) {
+            alert("Preencha a chave e o nome.");
+            return;
+        }
 
         const infoConta = format('00', 'br.gov.bcb.pix') + format('01', chave);
         let payload = format('00', '01') + format('26', infoConta) + format('52', '0000') + format('53', '986');
         if(valor > 0) payload += format('54', valor);
-        payload += format('58', 'BR') + format('59', nome.substring(0, 25)) + format('60', cidade.substring(0, 15) || "SAO PAULO") + format('62', format('05', '***')) + "6304";
+        
+        // Agora o campo Cidade (ID 60) usa o valor digitado no formulário
+        payload += format('58', 'BR') + format('59', nome.substring(0, 25)) + format('60', cidade.substring(0, 15)) + format('62', format('05', '***')) + "6304";
         payload += crc16(payload);
 
-        // UI Update
-        document.getElementById('result-area').style.display = 'flex';
-        document.getElementById('qrcode').innerHTML = "";
-        new QRCode(document.getElementById("qrcode"), { text: payload, width: 180, height: 180 });
-        document.getElementById('payload').innerText = payload;
+        dadosTemporarios = { nome, valor };
 
-        // Salvar no Histórico
-        salvarNoHistorico(nome, valor || "0.00");
+        document.getElementById('result-area').style.display = 'flex';
+        document.getElementById('btnConfirmar').style.display = 'block';
+        document.getElementById('qrcode').innerHTML = "";
+        new QRCode(document.getElementById("qrcode"), { 
+            text: payload, width: 180, height: 180, colorDark : "#820ad1"
+        });
+        document.getElementById('payload').innerText = payload;
     }
 
-    function salvarNoHistorico(nome, valor) {
+    function confirmarPagamento() {
+        if(!dadosTemporarios) return;
+
         const item = {
-            nome,
-            valor,
+            id: Date.now(),
+            nome: dadosTemporarios.nome,
+            valor: dadosTemporarios.valor !== "0.00" ? "R$ " + dadosTemporarios.valor : "Aberto",
             data: new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
         };
-        let historico = JSON.parse(localStorage.getItem('pix_history') || '[]');
-        historico.unshift(item); // Adiciona no início
-        historico = historico.slice(0, 10); // Mantém apenas os últimos 10
-        localStorage.setItem('pix_history', JSON.stringify(historico));
+
+        let historico = JSON.parse(localStorage.getItem('pix_history_v9') || '[]');
+        historico.unshift(item);
+        localStorage.setItem('pix_history_v9', JSON.stringify(historico.slice(0, 10)));
+        
         renderizarHistorico();
+        document.getElementById('result-area').style.display = 'none';
+        dadosTemporarios = null;
     }
 
     function renderizarHistorico() {
         const lista = document.getElementById('history-list');
-        const historico = JSON.parse(localStorage.getItem('pix_history') || '[]');
+        const historico = JSON.parse(localStorage.getItem('pix_history_v9') || '[]');
         
         if(historico.length === 0) {
-            lista.innerHTML = '<p style="font-size: 12px; color: #999; text-align: center;">Nenhuma transação gerada.</p>';
+            lista.innerHTML = '<p style="text-align:center; padding:15px; font-size:12px; color:#999;">Nenhum pagamento recebido</p>';
             return;
         }
 
         lista.innerHTML = historico.map(item => `
-            <div class="history-item">
-                <div class="hist-info">
-                    <span class="hist-name">${item.nome}</span>
-                    <span class="hist-date">${item.data}</span>
+            <div class="history-item-outer" id="item-${item.id}">
+                <span class="delete-btn-bg">EXCLUIR</span>
+                <div class="history-item" 
+                     data-id="${item.id}"
+                     ontouchstart="handleTouchStart(event)" 
+                     ontouchmove="handleTouchMove(event)" 
+                     ontouchend="handleTouchEnd(event)">
+                    <div class="hist-left">
+                        <div class="hist-icon">↓</div>
+                        <div class="hist-details">
+                            <span class="hist-msg">Pagamento recebido de ${item.nome}</span>
+                            <span class="hist-date">${item.data}</span>
+                        </div>
+                    </div>
+                    <span class="hist-val">+ ${item.valor}</span>
                 </div>
-                <span class="hist-val">R$ ${item.valor}</span>
             </div>
         `).join('');
     }
 
+    function handleTouchStart(e) { startX = e.touches[0].clientX; e.currentTarget.style.transition = "none"; }
+    function handleTouchMove(e) {
+        let currentX = e.touches[0].clientX;
+        let diff = currentX - startX;
+        if (diff < 0) e.currentTarget.style.transform = `translateX(${diff}px)`;
+    }
+    function handleTouchEnd(e) {
+        const el = e.currentTarget;
+        const diff = e.changedTouches[0].clientX - startX;
+        el.style.transition = "transform 0.4s ease";
+        if (diff < -100) {
+            el.style.transform = "translateX(-100%)";
+            setTimeout(() => {
+                const id = el.getAttribute('data-id');
+                let historico = JSON.parse(localStorage.getItem('pix_history_v9') || '[]');
+                historico = historico.filter(h => h.id != id);
+                localStorage.setItem('pix_history_v9', JSON.stringify(historico));
+                renderizarHistorico();
+            }, 300);
+        } else { el.style.transform = "translateX(0)"; }
+    }
+
     function copiar() {
         const text = document.getElementById('payload').innerText;
-        if(text.includes("Clique")) return;
-        navigator.clipboard.writeText(text).then(() => {
-            const box = document.getElementById('payload');
-            const original = box.innerText;
-            box.innerText = "✅ COPIADO!";
-            box.style.color = "var(--primary)";
-            setTimeout(() => { 
-                box.innerText = original;
-                box.style.color = "inherit";
-            }, 2000);
-        });
+        navigator.clipboard.writeText(text).then(() => { alert("Pix Copiado!"); });
     }
 </script>
 
